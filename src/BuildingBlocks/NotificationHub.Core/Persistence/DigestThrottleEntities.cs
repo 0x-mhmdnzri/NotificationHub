@@ -43,36 +43,3 @@ public sealed class ThrottleCounterEntity
     public DateTimeOffset WindowStart { get; set; }
     public int Count { get; set; }
 }
-
-public sealed class TopicEntity
-{
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string Key { get; set; } = "";
-    public string? Name { get; set; }
-    public string? TenantId { get; set; }
-    public bool IsActive { get; set; } = true;
-}
-
-public sealed class TopicSubscriberEntity
-{
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string TopicKey { get; set; } = "";
-    public string SubscriberId { get; set; } = "";
-    public string? TenantId { get; set; }
-    public string? Channel { get; set; }
-    public string? Address { get; set; }
-    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
-}
-
-public sealed class DeviceTokenEntity
-{
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = "";
-    public string? TenantId { get; set; }
-    public string Platform { get; set; } = "";
-    public string Token { get; set; } = "";
-    public string? Locale { get; set; }
-    public bool IsActive { get; set; } = true;
-    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
-    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
-}

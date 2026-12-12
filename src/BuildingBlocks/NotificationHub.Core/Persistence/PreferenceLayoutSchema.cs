@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace NotificationHub.Core.Persistence;
 
-public static class Phase2Schema
+public static class PreferenceLayoutSchema
 {
     public static async Task EnsureAsync(NotificationDbContext db, ILogger? logger = null, CancellationToken ct = default)
     {
@@ -35,11 +35,11 @@ public static class Phase2Schema
                 );
                 CREATE UNIQUE INDEX IF NOT EXISTS ix_partials_key_tenant ON partials ("Key", "TenantId");
                 """, ct);
-            logger?.LogInformation("Phase2 schema ensured");
+            logger?.LogInformation("PreferenceLayout schema ensured");
         }
         catch (Exception ex)
         {
-            logger?.LogWarning(ex, "Phase2 schema ensure failed");
+            logger?.LogWarning(ex, "PreferenceLayout schema ensure failed");
         }
     }
 }

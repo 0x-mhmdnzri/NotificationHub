@@ -13,6 +13,7 @@ ADRs capture **why** a decision was made, alternatives considered, and consequen
 | 010 | [ADR-010-CQRS-MediatR.md](ADR-010-CQRS-MediatR.md) | Accepted | MediatR commands/queries, vertical slices |
 | 011 | [ADR-011-Batch-Broadcast-Campaigns.md](ADR-011-Batch-Broadcast-Campaigns.md) | Accepted | Campaign + recipients + dispatch worker |
 | 012 | [ADR-012-Aspire-Composition-vs-Business-Orchestration.md](ADR-012-Aspire-Composition-vs-Business-Orchestration.md) | Accepted | Aspire ≠ business orchestration |
+| 012 | [ADR-012-Solution-Structure-Microkernel.md](ADR-012-Solution-Structure-Microkernel.md) | Accepted | Physical layout: Host / Kernel / BuildingBlocks / Clients / Plugins |
 | 013 | [ADR-013-Per-Channel-Delivery-Workers.md](ADR-013-Per-Channel-Delivery-Workers.md) | Accepted | Separate email/sms/push consumers |
 | 019 | [ADR-019-Multi-Tenant-Identity-RBAC-ABAC.md](ADR-019-Multi-Tenant-Identity-RBAC-ABAC.md) | Proposed | B2B org identity, OIDC, RBAC/ABAC (API Key unchanged) |
 

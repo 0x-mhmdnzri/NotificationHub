@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace NotificationHub.Core.Persistence;
 
-public static class Phase4Schema
+public static class CdpLocalizationSchema
 {
     public static async Task EnsureAsync(NotificationDbContext db, ILogger? logger = null, CancellationToken ct = default)
     {
@@ -42,11 +42,11 @@ public static class Phase4Schema
                 );
                 CREATE UNIQUE INDEX IF NOT EXISTS ix_localization_key ON localization_entries ("Key", "Locale", "TenantId");
                 """, ct);
-            logger?.LogInformation("Phase4 schema ensured");
+            logger?.LogInformation("CdpLocalization schema ensured");
         }
         catch (Exception ex)
         {
-            logger?.LogWarning(ex, "Phase4 schema ensure failed");
+            logger?.LogWarning(ex, "CdpLocalization schema ensure failed");
         }
     }
 }

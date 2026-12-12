@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${OUT_DIR:-$ROOT/artifacts/publish}"
 CONFIG="${CONFIG:-Release}"
-PROJECT="$ROOT/src/NotificationHub.Host/NotificationHub.Host.csproj"
+PROJECT="$ROOT/src/Host/NotificationHub.Host/NotificationHub.Host.csproj"
 
 # RIDs: x64, x86, arm (32), arm64 across OS families
 RIDS=(

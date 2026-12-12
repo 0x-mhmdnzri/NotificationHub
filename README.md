@@ -66,7 +66,7 @@ Requires [.NET 9 SDK](https://dotnet.microsoft.com/download) and Docker (for con
 ```bash
 git clone https://github.com/0x-mhmdnzri/NotificationHub.git
 cd NotificationHub
-dotnet run --project src/NotificationHub.AppHost
+dotnet run --project src/Host/NotificationHub.AppHost
 ```
 
 You get:
@@ -90,7 +90,7 @@ API typically on **port 8080**.
 
 ```bash
 dotnet restore
-dotnet run --project src/NotificationHub.Host
+dotnet run --project src/Host/NotificationHub.Host
 ```
 
 API + background jobs run together. Swagger appears only in **Development**.
@@ -105,7 +105,7 @@ Most routes need an API key header:
 X-Api-Key: nh_<keyId>_<secret>
 ```
 
-Example (.NET client in `src/NotificationHub.Sdk`):
+Example (.NET client in `src/Clients/NotificationHub.Sdk`):
 
 ```csharp
 using var client = new NotificationHubClient("http://localhost:8080", apiKey);
@@ -171,11 +171,11 @@ How to write a plugin: [docs/sdk/plugin-sdk.md](docs/sdk/plugin-sdk.md).
 
 | Path | Role |
 |------|------|
-| `src/NotificationHub.Host` | HTTP API (and worker processes under Aspire) |
-| `src/NotificationHub.Core` | Domain logic, queue, campaigns, security |
-| `src/NotificationHub.Application` | Use-cases (CQRS / MediatR) |
-| `src/NotificationHub.AppHost` | Local multi-service launcher (Aspire) |
-| `src/NotificationHub.ServiceDefaults` | Logging, tracing, health |
+| `src/Host/NotificationHub.Host` | HTTP API (and worker processes under Aspire) |
+| `src/BuildingBlocks/NotificationHub.Core` | Domain logic, queue, campaigns, security |
+| `src/BuildingBlocks/NotificationHub.Application` | Use-cases (CQRS / MediatR) |
+| `src/Host/NotificationHub.AppHost` | Local multi-service launcher (Aspire) |
+| `src/Host/NotificationHub.ServiceDefaults` | Logging, tracing, health |
 | `Plugins/` | One project per provider |
 | `docs/` | ADRs + ops notes |
 | `tests/` | Automated tests |
@@ -290,7 +290,7 @@ ACK only after successful processing + inbox mark; delayed retry then DLQ. See [
 
 ## Domain-Driven Design
 
-Core business rules live in `src/NotificationHub.Domain` (pure .NET, no EF/RabbitMQ).
+Core business rules live in `src/BuildingBlocks/NotificationHub.Domain` (pure .NET, no EF/RabbitMQ).
 
 | Aggregate | Boundary |
 |-----------|----------|
@@ -304,7 +304,7 @@ EF adapters + domain event outbox + architecture tests enforce Domain independen
 Domain unit tests (no database):
 
 ```bash
-dotnet test tests/NotificationHub.Domain.Tests
+dotnet test tests/Unit/NotificationHub.Domain.Tests
 ```
 
 

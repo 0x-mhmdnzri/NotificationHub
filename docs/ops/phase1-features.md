@@ -9,4 +9,4 @@
 | F05 | Devices | register/list/unregister (`apns|fcm|webpush|expo`) |
 | F06 | Activity | `GET /api/v1/admin/activity` |
 
-Schema: `Phase1Schema.EnsureAsync` after Migrate (Postgres IF NOT EXISTS).
+Schema: `InboxDigestTopicSchema.EnsureAsync` after Migrate (Postgres IF NOT EXISTS).

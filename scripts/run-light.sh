@@ -10,7 +10,7 @@ export ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT:-Development}"
 export DOTNET_gcServer=0
 export DOTNET_GCConserveMemory=5
 
-dotnet run --project "$ROOT/src/NotificationHub.Host/NotificationHub.Host.csproj" \
+dotnet run --project "$ROOT/src/Host/NotificationHub.Host/NotificationHub.Host.csproj" \
   -c Release \
   --no-launch-profile \
   "$@"

@@ -4,10 +4,10 @@ using Microsoft.Extensions.Logging;
 namespace NotificationHub.Core.Persistence;
 
 /// <summary>
-/// Ensures Phase-1 tables/columns exist without a full EF migration toolchain in CI sandboxes.
+/// Ensures inbox, digest, throttle, topic and device tables/columns exist without a full EF migration toolchain in CI sandboxes.
 /// Safe to run repeatedly (IF NOT EXISTS / ADD COLUMN IF NOT EXISTS).
 /// </summary>
-public static class Phase1Schema
+public static class InboxDigestTopicSchema
 {
     public static async Task EnsureAsync(NotificationDbContext db, ILogger? logger = null, CancellationToken ct = default)
     {
@@ -100,11 +100,11 @@ public static class Phase1Schema
                 );
                 CREATE INDEX IF NOT EXISTS ix_device_tokens_user ON device_tokens ("UserId", "Platform", "Token");
                 """, ct);
-            logger?.LogInformation("Phase1 schema ensured");
+            logger?.LogInformation("InboxDigestTopic schema ensured");
         }
         catch (Exception ex)
         {
-            logger?.LogWarning(ex, "Phase1 schema ensure skipped or failed (non-Postgres?)");
+            logger?.LogWarning(ex, "InboxDigestTopic schema ensure skipped or failed (non-Postgres?)");
         }
     }
 }

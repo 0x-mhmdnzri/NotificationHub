@@ -46,7 +46,6 @@ public class HotPathBenchmarks
         var cachedPrefs = new CachingPreferenceService(new PreferenceService(db), cache);
 
         _orch = new NotificationOrchestrator(
-            loader,
             new TemplateEngine(new EmptyTemplateStore(), new PlaceholderTemplateRenderer(), NullLogger<TemplateEngine>.Instance),
             new PostgresNotificationStatusStore(db),
             cachedPrefs,

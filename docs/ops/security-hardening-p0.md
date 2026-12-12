@@ -31,5 +31,5 @@ Implements SEC-01 … SEC-06 from issue #1.
 ```bash
 export Auth__BootstrapApiKey="$(openssl rand -hex 32)"
 # or set AUTH_BOOTSTRAP_API_KEY and map in compose
-dotnet run --project src/NotificationHub.Host
+dotnet run --project src/Host/NotificationHub.Host
 ```

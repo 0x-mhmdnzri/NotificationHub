@@ -80,7 +80,6 @@ public static class TestFixtures
         var healthOptions = Options.Create(new ProviderHealthOptions());
         var router = new HealthAwareProviderRouter(loader, health, providerOptions, healthOptions, NullLogger<HealthAwareProviderRouter>.Instance);
         return new NotificationOrchestrator(
-            loader,
             new TemplateEngine(new InMemoryTemplateStore(), new PlaceholderTemplateRenderer(), NullLogger<TemplateEngine>.Instance),
             new PostgresNotificationStatusStore(db),
             new PreferenceService(db),
