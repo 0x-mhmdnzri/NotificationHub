@@ -74,7 +74,6 @@ Any type with **`!`** or a **`BREAKING CHANGE:`** footer → **MAJOR** (after 1.
 | `messaging` | Outbox, RabbitMQ, consumers |
 | `ef` / `db` | EF Core, migrations, schema |
 | `plugins` | Channel plugins |
-| `admin` | Admin UI |
 | `ci` | GitHub Actions |
 | `deps` | Dependency bumps |
 | `security` | Auth, hardening, scanners |

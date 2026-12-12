@@ -24,7 +24,7 @@ Report privately so we can fix the issue before it is disclosed:
 ### What to include
 
 - Description of the issue and impact  
-- Affected component (API, Host, plugin, worker, admin UI, dependency, …)  
+- Affected component (API, Host, plugin, worker, dependency, …)  
 - Steps to reproduce or a proof of concept  
 - Suggested severity (optional)  
 - Your preferred credit name (optional)

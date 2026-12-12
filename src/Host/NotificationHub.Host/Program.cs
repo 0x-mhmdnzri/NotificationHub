@@ -162,10 +162,6 @@ builder.Services.AddHttpClient("webhooks", c =>
 // SEC-16 CORS — only when origins are configured
 var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? Array.Empty<string>();
-if (corsOrigins.Length == 0 && builder.Environment.IsDevelopment())
-{
-    corsOrigins = ["http://localhost:3000", "http://127.0.0.1:3000"];
-}
 if (corsOrigins.Length > 0)
 {
     builder.Services.AddCors(o => o.AddPolicy("AppCors", p =>

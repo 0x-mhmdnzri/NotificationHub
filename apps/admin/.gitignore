@@ -1,9 +1,0 @@
-node_modules/
-.next/
-out/
-.env
-.env.local
-.env*.local
-*.tsbuildinfo
-npm-debug.log*
-pnpm-debug.log*
