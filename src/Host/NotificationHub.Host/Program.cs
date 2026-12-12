@@ -100,6 +100,7 @@ using NotificationHub.Host.Security;
 using NotificationHub.Infrastructure.DependencyInjection;
 using NotificationHub.Infrastructure.HangfireJobs;
 using NotificationHub.Infrastructure.Messaging.Integration;
+using NotificationHub.Plugins.Chat.Bale;
 using NotificationHub.Plugins.Chat.Discord;
 using NotificationHub.Plugins.Chat.Slack;
 using NotificationHub.Plugins.Chat.Teams;
@@ -158,6 +159,12 @@ builder.Services.AddHttpClient("webhooks", c =>
 {
     c.Timeout = TimeSpan.FromSeconds(10);
 });
+
+// sendMessage is not idempotent: no transport-level retries (the orchestrator owns retry).
+// The URL carries the bot token, so HttpClient must not log it.
+#pragma warning disable EXTEXP0001
+builder.Services.AddHttpClient(BalePlugin.HttpClientName).RemoveAllResilienceHandlers().RemoveAllLoggers();
+#pragma warning restore EXTEXP0001
 
 // SEC-16 CORS — only when origins are configured
 var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()

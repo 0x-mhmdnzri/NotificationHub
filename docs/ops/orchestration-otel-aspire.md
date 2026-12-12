@@ -25,6 +25,7 @@ dotnet run --project src/NotificationHub.AppHost
 | `worker-email` | Consumes `notifications.email` |
 | `worker-sms` | Consumes `notifications.sms` |
 | `worker-push` | Consumes `notifications.push` |
+| `worker-bale` | Consumes `notifications.bale` |
 | Postgres / RabbitMQ / Redis | Shared dependencies |
 | Jaeger | OTLP collector + UI |
 

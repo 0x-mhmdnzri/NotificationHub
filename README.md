@@ -72,7 +72,7 @@ dotnet run --project src/NotificationHub.AppHost
 You get:
 
 - **API** — accepts send requests
-- **Workers** — `worker-email`, `worker-sms`, `worker-push`
+- **Workers** — `worker-email`, `worker-sms`, `worker-push`, `worker-bale`
 - **Postgres, RabbitMQ, Redis, Jaeger**
 
 Then open the Aspire dashboard (URL is printed in the terminal) and Jaeger at `http://localhost:16686`.
@@ -139,7 +139,7 @@ Useful endpoints:
 | Email | SendGrid, SMTP, Resend, Amazon SES |
 | SMS | Kavenegar, Sms.ir, Twilio |
 | Push | FCM, Expo |
-| Chat | Slack, WhatsApp, Telegram, Discord, Teams |
+| Chat | Slack, WhatsApp, Telegram, Bale, Discord, Teams |
 | In-app | Built-in inbox |
 
 How to write a plugin: [docs/sdk/plugin-sdk.md](docs/sdk/plugin-sdk.md).

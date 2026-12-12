@@ -39,8 +39,8 @@ var api = builder.AddProject<Projects.NotificationHub_Host>("notification-api")
     .WithEnvironment("Workers__RunOutboxRelay", "true")
     .WithHttpHealthCheck("/health/ready");
 
-// Channel delivery workers — each process consumes only its queue (email/sms/push)
-foreach (var channel in new[] { "email", "sms", "push" })
+// Channel delivery workers — each process consumes only its queue (email/sms/push/bale)
+foreach (var channel in new[] { "email", "sms", "push", "bale" })
 {
     builder.AddProject<Projects.NotificationHub_Host>($"worker-{channel}")
         .WithReference(notificationDb)

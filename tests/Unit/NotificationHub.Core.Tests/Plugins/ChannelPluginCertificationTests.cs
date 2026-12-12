@@ -2,6 +2,7 @@ using FluentAssertions;
 using NotificationHub.Abstractions.Channels;
 using NotificationHub.Abstractions.Models;
 using NotificationHub.Abstractions.Plugins;
+using NotificationHub.Plugins.Chat.Bale;
 using NotificationHub.Plugins.Chat.Discord;
 using NotificationHub.Plugins.Chat.Telegram;
 using NotificationHub.Plugins.Push.Expo;
@@ -16,6 +17,7 @@ public class ChannelPluginCertificationTests
 {
     [Theory]
     [InlineData(typeof(TelegramPlugin), "chat-telegram", "telegram")]
+    [InlineData(typeof(BalePlugin), "chat-bale", "bale")]
     [InlineData(typeof(DiscordPlugin), "chat-discord", "discord")]
     [InlineData(typeof(ExpoPushPlugin), "push-expo", "push")]
     public void TC_F_PLUG_001_Contract_Identity(Type pluginType, string id, string channel)

@@ -38,7 +38,7 @@ public sealed class RabbitMqOptions
     public bool ChannelRouting { get; set; } = true;
 
     /// <summary>Channels that get dedicated queues when ChannelRouting is enabled.</summary>
-    public string[] Channels { get; set; } = ["email", "sms", "push", "inapp", "chat"];
+    public string[] Channels { get; set; } = ["email", "sms", "push", "inapp", "chat", "bale"];
 
     /// <summary>
     /// When set (e.g. "email"), this process only consumes that channel's queue.

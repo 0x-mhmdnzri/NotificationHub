@@ -98,6 +98,7 @@ services:
       RabbitMQ__Password: ${RABBITMQ_PASSWORD:-notificationhub}
       Auth__ApiKey: ${AUTH_API_KEY:-dev-secret-key-change-me}
       ConnectionStrings__Redis: redis:6379
+      Plugins__Bale__BotToken: ${BALE_BOT_TOKEN:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
       OpenTelemetry__OtlpEndpoint: http://jaeger:4317
     ports:

@@ -47,6 +47,7 @@ Same binary: `NotificationHub.Host`.
 | `worker-email` | `RabbitMQ:ConsumeChannel=email`, delivery consumer on, outbox/campaign/etc off |
 | `worker-sms` | `ConsumeChannel=sms`, … |
 | `worker-push` | `ConsumeChannel=push`, … |
+| `worker-bale` | `ConsumeChannel=bale`, … |
 
 `NotificationBackgroundWorker` consumes only the queue selected by `RabbitMQ:ConsumeChannel` (or the legacy queue if unset and not channel-routed).
 

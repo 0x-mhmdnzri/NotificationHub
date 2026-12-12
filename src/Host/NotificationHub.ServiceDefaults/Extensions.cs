@@ -127,7 +127,8 @@ public static class Extensions
                         o.Filter = ctx => !ctx.Request.Path.StartsWithSegments("/health");
                         o.RecordException = true;
                     })
-                    .AddHttpClientInstrumentation()
+                    // Bale puts the bot token in the URL path, which would be exported as url.full.
+                    .AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = r => r.RequestUri?.Host != "tapi.bale.ai")
                     .AddEntityFrameworkCoreInstrumentation()
                     .AddSource("NotificationHub")
                     .AddSource("NotificationHub.Broadcast");
