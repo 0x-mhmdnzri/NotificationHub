@@ -7,7 +7,6 @@
 | `architecture.yml` | push/PR | Architecture / layer rules |
 | `format.yml` | push/PR | `dotnet format --verify-no-changes` (soft fail) |
 | `integration.yml` | push/PR | Host smoke with Postgres + RabbitMQ |
-| `admin-ci.yml` | paths `apps/admin/**` | Next.js install + production build |
 | `docker-build.yml` | push/PR | Build image without push |
 | `docker-publish.yml` | main/dev/tags | Push to GHCR |
 | `security.yml` | push/PR + weekly | NuGet High/Critical gate, CodeQL, Trivy |
@@ -17,4 +16,4 @@
 | `docs.yml` | docs paths | Markdown link check |
 | `license.yml` | weekly | Package list artifact |
 
-Dependabot: `.github/dependabot.yml` (NuGet, npm admin, Actions, Docker).
+Dependabot: `.github/dependabot.yml` (NuGet, Actions, Docker).

@@ -1,4 +1,4 @@
-# EditorConfig for NotificationHub (.NET + Next.js admin)
+# EditorConfig for NotificationHub (.NET)
 # Compatible with JetBrains Rider, Visual Studio, VS Code (C# Dev Kit / OmniSharp)
 # Docs: https://editorconfig.org | https://learn.microsoft.com/dotnet/fundamentals/code-analysis/code-style-rule-options
 
@@ -217,16 +217,12 @@ indent_size = 2
 indent_size = 2
 
 # -----------------------------
-# Next.js admin (TypeScript / CSS)
+# JavaScript (clients/ samples)
 # -----------------------------
-[*.{ts,tsx,js,jsx,mjs,cjs}]
+[*.js]
 indent_size = 2
 end_of_line = lf
 charset = utf-8
-
-[*.{css,scss}]
-indent_size = 2
-end_of_line = lf
 
 # -----------------------------
 # Scripts & Docker

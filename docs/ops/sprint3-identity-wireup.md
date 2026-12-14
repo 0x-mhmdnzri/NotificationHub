@@ -3,8 +3,7 @@
 ## Program.cs
 
 ```csharp
-builder.Services.AddNotificationHubJwtBearer(builder.Configuration);
-builder.Services.AddNotificationHubRbac();
+builder.Services.AddNotificationHubJwtBearer(builder.Configuration); // also registers the permission policies
 ```
 
 ```csharp
@@ -22,7 +21,7 @@ app.MapOrganizationAdminEndpoints();
 | GET | /api/v1/organizations/{id}/members | member.read |
 | POST | .../members/{mid}/roles | member.role.assign |
 | DELETE | .../members/{mid}/roles/{name} | member.role.assign |
-| POST | .../members/{mid}/status | member.suspend |
+| PATCH | .../members/{mid}/status | member.suspend |
 
 ## Guarantees
 

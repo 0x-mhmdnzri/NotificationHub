@@ -31,7 +31,6 @@ Measure with `scripts/measure-cold-start.sh` before claiming improvement.
 
 ### Memory allocation
 - Prefer span/UTF-8 APIs on queue hot path
-- `Utf8JsonBuffer` helper for rent-backed serialize when payload size is large
 - Server GC + Concurrent; DATAS is default on .NET 9 (do not disable without measurement)
 - Avoid unbounded in-memory buffers (bounded `Channel` already in workers)
 

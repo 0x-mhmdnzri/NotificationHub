@@ -6,11 +6,6 @@ namespace NotificationHub.Core.Validation;
 /// <summary>Central input validation for public API DTOs (SEC-12).</summary>
 public static partial class RequestValidators
 {
-    private static readonly HashSet<string> AllowedChannels = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "email", "sms", "push", "inapp", "slack", "whatsapp"
-    };
-
     public static bool TryValidate(NotificationRequest request, out string? error)
     {
         error = null;
@@ -27,22 +22,22 @@ public static partial class RequestValidators
             return false;
         }
 
-        if (!string.IsNullOrEmpty(request.Channel) && !AllowedChannels.Contains(request.Channel))
+        if (!string.IsNullOrEmpty(request.Channel) && !IsChannel(request.Channel))
         {
-            error = $"Channel must be one of: {string.Join(", ", AllowedChannels)}";
+            error = $"Invalid channel '{request.Channel}'";
             return false;
         }
 
         if (request.Channels is { Length: > 0 })
         {
-            if (request.Channels.Length > 8)
+            if (request.Channels.Length > 16)
             {
-                error = "At most 8 channels allowed";
+                error = "At most 16 channels allowed";
                 return false;
             }
             foreach (var ch in request.Channels)
             {
-                if (!AllowedChannels.Contains(ch))
+                if (!IsChannel(ch))
                 {
                     error = $"Invalid channel '{ch}'";
                     return false;
@@ -50,7 +45,7 @@ public static partial class RequestValidators
             }
         }
 
-        if (request.Data.Count > 64)
+        if (request.Data is { Count: > 64 })
         {
             error = "Data dictionary supports at most 64 entries";
             return false;
@@ -84,9 +79,9 @@ public static partial class RequestValidators
                     error = "Attachment FileName required and max 255 chars";
                     return false;
                 }
-                if (a.Content.Length > maxBytes)
+                if (a.Content is null || a.Content.Length > maxBytes)
                 {
-                    error = "Each attachment must be <= 2MB";
+                    error = "Attachment Content is required and must be <= 2MB";
                     return false;
                 }
             }
@@ -103,14 +98,14 @@ public static partial class RequestValidators
             error = "Key is required, max 128, alphanumeric/._-";
             return false;
         }
-        if (string.IsNullOrWhiteSpace(t.Channel) || !AllowedChannels.Contains(t.Channel))
+        if (!IsChannel(t.Channel))
         {
             error = "Valid Channel is required";
             return false;
         }
-        if (string.IsNullOrWhiteSpace(t.Subject) || t.Subject.Length > 512)
+        if (t.Subject is { Length: > 512 })
         {
-            error = "Subject is required and max 512 chars";
+            error = "Subject max 512 chars";
             return false;
         }
         if (string.IsNullOrWhiteSpace(t.Body) || t.Body.Length > 200_000)
@@ -146,6 +141,10 @@ public static partial class RequestValidators
         }
         return true;
     }
+
+    /// <summary>Format only: plugins may add channels, so the list is not fixed here.</summary>
+    private static bool IsChannel(string? channel)
+        => channel is { Length: > 0 and <= 64 } && KeyPattern().IsMatch(channel);
 
     [GeneratedRegex(@"^[a-zA-Z0-9._\-]+$", RegexOptions.CultureInvariant)]
     private static partial Regex KeyPattern();

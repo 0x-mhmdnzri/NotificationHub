@@ -28,6 +28,7 @@ public class AcceptStressTests
             ok.Should().BeTrue();
             status.Status.Should().Be(DeliveryStatus.Queued);
             samples[i] = item.ElapsedMilliseconds;
+            db.ChangeTracker.Clear(); // a real request gets its own DbContext
         }
         sw.Stop();
         Array.Sort(samples);

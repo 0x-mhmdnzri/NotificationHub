@@ -32,6 +32,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Telegram\NotificationHub.Plugins.Chat.Telegram.csproj" />
+    <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Bale\NotificationHub.Plugins.Chat.Bale.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Discord\NotificationHub.Plugins.Chat.Discord.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Push\NotificationHub.Plugins.Push.Expo\NotificationHub.Plugins.Push.Expo.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Email\NotificationHub.Plugins.Email.Ses\NotificationHub.Plugins.Email.Ses.csproj" />

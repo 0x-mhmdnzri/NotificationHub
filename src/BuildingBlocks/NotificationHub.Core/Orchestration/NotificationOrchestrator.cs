@@ -10,7 +10,6 @@ using NotificationHub.Core.Compliance;
 using NotificationHub.Core.Messaging;
 using NotificationHub.Core.Observability;
 using NotificationHub.Core.Persistence;
-using NotificationHub.Core.PluginHost;
 using NotificationHub.Core.Preferences;
 using NotificationHub.Core.Routing;
 using NotificationHub.Core.Store;
@@ -22,7 +21,6 @@ namespace NotificationHub.Core.Orchestration;
 
 public sealed class NotificationOrchestrator
 {
-    private readonly PluginLoader _pluginLoader;
     private readonly ITemplateEngine _templateEngine;
     private readonly INotificationStatusStore _statusStore;
     private readonly IPreferenceService _preferences;
@@ -40,7 +38,6 @@ public sealed class NotificationOrchestrator
     private const int MaxRetries = 3;
 
     public NotificationOrchestrator(
-        PluginLoader pluginLoader,
         ITemplateEngine templateEngine,
         INotificationStatusStore statusStore,
         IPreferenceService preferences,
@@ -56,7 +53,6 @@ public sealed class NotificationOrchestrator
         IMetricsService? metrics = null,
         IDomainEventDispatcher? domainEvents = null)
     {
-        _pluginLoader = pluginLoader;
         _templateEngine = templateEngine;
         _statusStore = statusStore;
         _preferences = preferences;
@@ -123,53 +119,17 @@ public sealed class NotificationOrchestrator
 
         var now = DateTimeOffset.UtcNow;
         // Rich domain model owns delivery lifecycle invariants (Queued vs Scheduled).
-        var domain = NotificationHub.Domain.Delivery.Notification.Accept(
-            NotificationHub.Domain.Delivery.ValueObjects.NotificationId.From(request.Id),
-            NotificationHub.Domain.Delivery.ValueObjects.RecipientAddress.Create(request.Recipient),
-            NotificationHub.Domain.Delivery.ValueObjects.ChannelCode.Create(channel),
-            NotificationHub.Domain.Delivery.ValueObjects.TemplateKey.Create(request.TemplateKey),
-            (NotificationHub.Domain.Delivery.NotificationPriority)(int)request.Priority,
-            NotificationHub.Domain.Delivery.ValueObjects.IdempotencyKey.From(request.IdempotencyKey),
-            NotificationHub.Domain.Delivery.ValueObjects.CollapseKey.From(request.CollapseKey),
-            NotificationHub.Domain.Common.TenantId.From(request.TenantId),
-            request.Locale,
-            request.Category,
-            request.CorrelationId,
-            request.PreferredProvider,
-            request.AllowFallback,
-            request.ScheduledAt,
-            request.Data,
-            now);
+        var domain = CreateDomainNotification(request, channel, request.TemplateKey, now);
 
         var status = MakeStatus(request, channel, (DeliveryStatus)(int)domain.Status, null);
         status = status with { CreatedAt = domain.CreatedAtUtc, UpdatedAt = domain.CreatedAtUtc };
         Guid? outboxId = null;
-        // Relational: single TX. InMemory (tests): stage + SaveChanges without explicit TX.
-        if (IsRelationalDatabase(_db))
-        {
-            var strategy = _db.Database.CreateExecutionStrategy();
-            await strategy.ExecuteAsync(
-                state: 0,
-                operation: async (dbCtx, _, token) =>
-                {
-                    await using var tx = await dbCtx.Database.BeginTransactionAsync(token).ConfigureAwait(false);
-                    _statusStore.Stage(status);
-                    if (domain.Status == NotificationHub.Domain.Delivery.DeliveryStatus.Queued)
-                        outboxId = await _outbox.AddAsync(request, token).ConfigureAwait(false);
-                    await dbCtx.SaveChangesAsync(token).ConfigureAwait(false);
-                    await tx.CommitAsync(token).ConfigureAwait(false);
-                    return true;
-                },
-                verifySucceeded: null,
-                cancellationToken: ct).ConfigureAwait(false);
-        }
-        else
+        await SaveAtomicallyAsync(async token =>
         {
             _statusStore.Stage(status);
             if (domain.Status == NotificationHub.Domain.Delivery.DeliveryStatus.Queued)
-                outboxId = await _outbox.AddAsync(request, ct).ConfigureAwait(false);
-            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
-        }
+                outboxId = await _outbox.AddAsync(request, token).ConfigureAwait(false);
+        }, ct).ConfigureAwait(false);
 
         // After COMMIT only — Hangfire durable dispatch by outbox id (not full payload).
         if (outboxId is { } oid)
@@ -197,12 +157,33 @@ public sealed class NotificationOrchestrator
         NotificationRequest request, string channel, string reason, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        var domain = NotificationHub.Domain.Delivery.Notification.Accept(
+        var templateKey = string.IsNullOrWhiteSpace(request.TemplateKey) ? "suppressed" : request.TemplateKey;
+        var domain = CreateDomainNotification(request, channel, templateKey, now);
+
+        domain.Suppress(reason, now);
+
+        var status = MakeStatus(request, channel, DeliveryStatus.Suppressed, reason);
+        status = status with { CreatedAt = domain.CreatedAtUtc, UpdatedAt = now };
+
+        await SaveAtomicallyAsync(async token =>
+        {
+            _statusStore.Stage(status);
+            if (_domainEvents is not null)
+                await _domainEvents.DispatchAsync(domain.DomainEvents, token).ConfigureAwait(false);
+        }, ct).ConfigureAwait(false);
+
+        domain.ClearDomainEvents();
+        return (status, domain);
+    }
+
+    private static NotificationHub.Domain.Delivery.Notification CreateDomainNotification(
+        NotificationRequest request, string channel, string templateKey, DateTimeOffset now)
+    {
+        return NotificationHub.Domain.Delivery.Notification.Accept(
             NotificationHub.Domain.Delivery.ValueObjects.NotificationId.From(request.Id),
             NotificationHub.Domain.Delivery.ValueObjects.RecipientAddress.Create(request.Recipient),
             NotificationHub.Domain.Delivery.ValueObjects.ChannelCode.Create(channel),
-            NotificationHub.Domain.Delivery.ValueObjects.TemplateKey.Create(
-                string.IsNullOrWhiteSpace(request.TemplateKey) ? "suppressed" : request.TemplateKey),
+            NotificationHub.Domain.Delivery.ValueObjects.TemplateKey.Create(templateKey),
             (NotificationHub.Domain.Delivery.NotificationPriority)(int)request.Priority,
             NotificationHub.Domain.Delivery.ValueObjects.IdempotencyKey.From(request.IdempotencyKey),
             NotificationHub.Domain.Delivery.ValueObjects.CollapseKey.From(request.CollapseKey),
@@ -215,42 +196,32 @@ public sealed class NotificationOrchestrator
             request.ScheduledAt,
             request.Data,
             now);
-
-        domain.Suppress(reason, now);
-
-        var status = MakeStatus(request, channel, DeliveryStatus.Suppressed, reason);
-        status = status with { CreatedAt = domain.CreatedAtUtc, UpdatedAt = now };
-
-        if (IsRelationalDatabase(_db))
-        {
-            var strategy = _db.Database.CreateExecutionStrategy();
-            await strategy.ExecuteAsync(
-                state: 0,
-                operation: async (dbCtx, _, token) =>
-                {
-                    await using var tx = await dbCtx.Database.BeginTransactionAsync(token).ConfigureAwait(false);
-                    _statusStore.Stage(status);
-                    if (_domainEvents is not null)
-                        await _domainEvents.DispatchAsync(domain.DomainEvents, token).ConfigureAwait(false);
-                    await dbCtx.SaveChangesAsync(token).ConfigureAwait(false);
-                    await tx.CommitAsync(token).ConfigureAwait(false);
-                    return true;
-                },
-                verifySucceeded: null,
-                cancellationToken: ct).ConfigureAwait(false);
-        }
-        else
-        {
-            _statusStore.Stage(status);
-            if (_domainEvents is not null)
-                await _domainEvents.DispatchAsync(domain.DomainEvents, ct).ConfigureAwait(false);
-            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
-        }
-
-        domain.ClearDomainEvents();
-        return (status, domain);
     }
 
+    /// <summary>Relational: staged rows commit in a single TX. InMemory (tests): plain SaveChanges.</summary>
+    private async Task SaveAtomicallyAsync(Func<CancellationToken, Task> stage, CancellationToken ct)
+    {
+        if (!IsRelationalDatabase(_db))
+        {
+            await stage(ct).ConfigureAwait(false);
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+            return;
+        }
+
+        var strategy = _db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(
+            state: 0,
+            operation: async (dbCtx, _, token) =>
+            {
+                await using var tx = await dbCtx.Database.BeginTransactionAsync(token).ConfigureAwait(false);
+                await stage(token).ConfigureAwait(false);
+                await dbCtx.SaveChangesAsync(token).ConfigureAwait(false);
+                await tx.CommitAsync(token).ConfigureAwait(false);
+                return true;
+            },
+            verifySucceeded: null,
+            cancellationToken: ct).ConfigureAwait(false);
+    }
 
     private static bool IsRelationalDatabase(NotificationDbContext db)
         => db.Database.ProviderName is { } name &&

@@ -1,3 +1,0 @@
-import {Button} from './ui/button'; import {Plus} from 'lucide-react'; import {ReactNode} from 'react'
-export function PageHeader({eyebrow,title,description,action}:{eyebrow?:string,title:string,description?:string,action?:ReactNode}){return <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div><div className="mb-2 text-[11px] font-semibold uppercase tracking-[.18em] text-primary">{eyebrow}</div><h1 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>{description&&<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>}</div>{action}</div>}
-export function CreateButton({children='Create'}:{children?:ReactNode}){return <Button><Plus size={16}/>{children}</Button>}

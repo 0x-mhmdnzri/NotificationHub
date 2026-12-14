@@ -88,6 +88,6 @@ Application connection policy:
   - ADR 0003: RabbitMQ queue
 - Design docs:
   - `docker-compose.yml`
-  - `src/NotificationHub.Core/Persistence/`
+  - `src/BuildingBlocks/NotificationHub.Core/Persistence/`
 - Discussion threads / tickets:
   - Phase 1 persistence decision (2026-08-25)

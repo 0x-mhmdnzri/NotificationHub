@@ -14,7 +14,7 @@ tests/
 ├── Architecture/ Unit/ Benchmarks/
 ```
 
-See [ADR-012](docs/ADR-012-Solution-Structure-Microkernel.md).
+See [ADR-022](docs/ADR-022-Solution-Structure-Microkernel.md).
 
 
 
@@ -66,13 +66,13 @@ Requires [.NET 9 SDK](https://dotnet.microsoft.com/download) and Docker (for con
 ```bash
 git clone https://github.com/0x-mhmdnzri/NotificationHub.git
 cd NotificationHub
-dotnet run --project src/NotificationHub.AppHost
+dotnet run --project src/Host/NotificationHub.AppHost
 ```
 
 You get:
 
 - **API** — accepts send requests
-- **Workers** — `worker-email`, `worker-sms`, `worker-push`
+- **Workers** — `worker-email`, `worker-sms`, `worker-push`, `worker-bale`, `worker-chat`
 - **Postgres, RabbitMQ, Redis, Jaeger**
 
 Then open the Aspire dashboard (URL is printed in the terminal) and Jaeger at `http://localhost:16686`.
@@ -80,7 +80,7 @@ Then open the Aspire dashboard (URL is printed in the terminal) and Jaeger at `h
 ### Option B — Docker Compose
 
 ```bash
-cp .env.example .env   # if the file exists
+cp .env.example .env   # then set AUTH_JWT_SIGNING_KEY, e.g. openssl rand -hex 32
 docker compose up -d --build
 ```
 
@@ -90,7 +90,7 @@ API typically on **port 8080**.
 
 ```bash
 dotnet restore
-dotnet run --project src/NotificationHub.Host
+dotnet run --project src/Host/NotificationHub.Host
 ```
 
 API + background jobs run together. Swagger appears only in **Development**.
@@ -105,7 +105,7 @@ Most routes need an API key header:
 X-Api-Key: nh_<keyId>_<secret>
 ```
 
-Example (.NET client in `src/NotificationHub.Sdk`):
+Example (.NET client in `src/Clients/NotificationHub.Sdk`):
 
 ```csharp
 using var client = new NotificationHubClient("http://localhost:8080", apiKey);
@@ -139,7 +139,7 @@ Useful endpoints:
 | Email | SendGrid, SMTP, Resend, Amazon SES |
 | SMS | Kavenegar, Sms.ir, Twilio |
 | Push | FCM, Expo |
-| Chat | Slack, WhatsApp, Telegram, Discord, Teams |
+| Chat | Slack, WhatsApp, Telegram, Bale, Discord, Teams |
 | In-app | Built-in inbox |
 
 How to write a plugin: [docs/sdk/plugin-sdk.md](docs/sdk/plugin-sdk.md).
@@ -171,11 +171,11 @@ How to write a plugin: [docs/sdk/plugin-sdk.md](docs/sdk/plugin-sdk.md).
 
 | Path | Role |
 |------|------|
-| `src/NotificationHub.Host` | HTTP API (and worker processes under Aspire) |
-| `src/NotificationHub.Core` | Domain logic, queue, campaigns, security |
-| `src/NotificationHub.Application` | Use-cases (CQRS / MediatR) |
-| `src/NotificationHub.AppHost` | Local multi-service launcher (Aspire) |
-| `src/NotificationHub.ServiceDefaults` | Logging, tracing, health |
+| `src/Host/NotificationHub.Host` | HTTP API (and worker processes under Aspire) |
+| `src/BuildingBlocks/NotificationHub.Core` | Domain logic, queue, campaigns, security |
+| `src/BuildingBlocks/NotificationHub.Application` | Use-cases (CQRS / MediatR) |
+| `src/Host/NotificationHub.AppHost` | Local multi-service launcher (Aspire) |
+| `src/Host/NotificationHub.ServiceDefaults` | Logging, tracing, health |
 | `Plugins/` | One project per provider |
 | `docs/` | ADRs + ops notes |
 | `tests/` | Automated tests |
@@ -290,7 +290,7 @@ ACK only after successful processing + inbox mark; delayed retry then DLQ. See [
 
 ## Domain-Driven Design
 
-Core business rules live in `src/NotificationHub.Domain` (pure .NET, no EF/RabbitMQ).
+Core business rules live in `src/BuildingBlocks/NotificationHub.Domain` (pure .NET, no EF/RabbitMQ).
 
 | Aggregate | Boundary |
 |-----------|----------|
@@ -304,7 +304,7 @@ EF adapters + domain event outbox + architecture tests enforce Domain independen
 Domain unit tests (no database):
 
 ```bash
-dotnet test tests/NotificationHub.Domain.Tests
+dotnet test tests/Unit/NotificationHub.Domain.Tests
 ```
 
 
@@ -318,13 +318,3 @@ dotnet test tests/NotificationHub.Domain.Tests
 ## License
 
 [MIT](LICENSE) — use it, fork it, ship it.
-
-## Admin console (Next.js)
-
-```bash
-cd apps/admin
-cp .env.example .env.local
-pnpm install && pnpm dev
-```
-
-Open http://localhost:3000 — set API base `http://localhost:5245` and your Host API key under **Settings**.

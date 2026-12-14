@@ -593,7 +593,7 @@ NotificationHub همون اداره‌ست برای پیام‌های محصول
 
 ترتیب پیشنهادی:
 
-1. `docs/ADR-012-Solution-Structure-Microkernel.md`  
+1. `docs/ADR-022-Solution-Structure-Microkernel.md`  
 2. `docs/ADR-005-Domain-Driven-Design.md`  
 3. `docs/ADR-009-Hangfire-Messaging-Reliability.md`  
 4. `docs/ADR-006-RabbitMQ-Worker-Management.md`  

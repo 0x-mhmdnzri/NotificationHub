@@ -47,8 +47,12 @@ Same binary: `NotificationHub.Host`.
 | `worker-email` | `RabbitMQ:ConsumeChannel=email`, delivery consumer on, outbox/campaign/etc off |
 | `worker-sms` | `ConsumeChannel=sms`, … |
 | `worker-push` | `ConsumeChannel=push`, … |
+| `worker-bale` | `ConsumeChannel=bale`, … |
+| `worker-chat` | `ConsumeChannel=chat,inapp,telegram,slack,whatsapp,discord,teams`, … |
 
-`NotificationBackgroundWorker` consumes only the queue selected by `RabbitMQ:ConsumeChannel` (or the legacy queue if unset and not channel-routed).
+`NotificationBackgroundWorker` consumes only the queues selected by `RabbitMQ:ConsumeChannel` (one channel or a comma-separated list). If unset it consumes every channel queue, or the legacy queue when not channel-routed.
+
+Every channel needs a queue: the API rejects an async send (400) for a channel missing from `RabbitMQ:Channels`. Add plugin channels there.
 
 ### 3. Choreography, not cross-channel orchestration
 

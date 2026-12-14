@@ -16,7 +16,7 @@ Aspire does **not** implement campaign state rules. Workers do **not** orchestra
 ## Aspire topology
 
 ```bash
-dotnet run --project src/NotificationHub.AppHost
+dotnet run --project src/Host/NotificationHub.AppHost
 ```
 
 | Resource | Role |
@@ -25,6 +25,7 @@ dotnet run --project src/NotificationHub.AppHost
 | `worker-email` | Consumes `notifications.email` |
 | `worker-sms` | Consumes `notifications.sms` |
 | `worker-push` | Consumes `notifications.push` |
+| `worker-bale` | Consumes `notifications.bale` |
 | Postgres / RabbitMQ / Redis | Shared dependencies |
 | Jaeger | OTLP collector + UI |
 
@@ -72,7 +73,7 @@ Correlation id middleware pushes scope for request-scoped properties.
 ## Without Aspire
 
 ```bash
-dotnet run --project src/NotificationHub.Host
+dotnet run --project src/Host/NotificationHub.Host
 # or
 docker compose up -d --build
 ```

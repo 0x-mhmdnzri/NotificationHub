@@ -13,7 +13,7 @@ public sealed class HealthAwareProviderRouter : IProviderRouter
 {
     private readonly PluginLoader _pluginLoader;
     private readonly IProviderHealthTracker _health;
-    private readonly ProviderOptions _providerOptions;
+    private readonly Dictionary<string, ChannelPolicy> _channelPolicies;
     private readonly ProviderHealthOptions _healthOptions;
     private readonly ILogger<HealthAwareProviderRouter> _logger;
 
@@ -26,7 +26,12 @@ public sealed class HealthAwareProviderRouter : IProviderRouter
     {
         _pluginLoader = pluginLoader;
         _health = health;
-        _providerOptions = providerOptions.Value;
+        var options = providerOptions.Value;
+        _channelPolicies = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["email"] = new(options.PreferredEmailProvider, options.EmailFallbackOrder),
+            ["sms"] = new(options.PreferredSmsProvider, options.SmsFallbackOrder)
+        };
         _healthOptions = healthOptions.Value;
         _logger = logger;
     }
@@ -40,20 +45,13 @@ public sealed class HealthAwareProviderRouter : IProviderRouter
         if (all.Count == 0)
             return all;
 
-        var configuredOrder = channel.Equals("email", StringComparison.OrdinalIgnoreCase)
-            ? _providerOptions.EmailFallbackOrder
-            : channel.Equals("sms", StringComparison.OrdinalIgnoreCase)
-                ? _providerOptions.SmsFallbackOrder
-                : all.Select(p => p.Id).ToArray();
-
+        var policy = _channelPolicies.GetValueOrDefault(channel)
+            ?? new ChannelPolicy(null, all.Select(p => p.Id).ToArray());
+        var configuredOrder = policy.Order;
         if (!string.IsNullOrWhiteSpace(preferredProvider))
-            configuredOrder = new[] { preferredProvider }.Concat(configuredOrder.Where(x => !x.Equals(preferredProvider, StringComparison.OrdinalIgnoreCase))).ToArray();
-        else if (channel.Equals("email", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(_providerOptions.PreferredEmailProvider))
-            configuredOrder = new[] { _providerOptions.PreferredEmailProvider! }
-                .Concat(configuredOrder.Where(x => x != _providerOptions.PreferredEmailProvider)).ToArray();
-        else if (channel.Equals("sms", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(_providerOptions.PreferredSmsProvider))
-            configuredOrder = new[] { _providerOptions.PreferredSmsProvider! }
-                .Concat(configuredOrder.Where(x => x != _providerOptions.PreferredSmsProvider)).ToArray();
+            configuredOrder = PutFirst(preferredProvider, policy.Order, StringComparison.OrdinalIgnoreCase);
+        else if (!string.IsNullOrEmpty(policy.Preferred))
+            configuredOrder = PutFirst(policy.Preferred, policy.Order, StringComparison.Ordinal);
 
         var ordered = configuredOrder
             .Select(id => all.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
@@ -89,4 +87,9 @@ public sealed class HealthAwareProviderRouter : IProviderRouter
 
         return ordered;
     }
+
+    private static string[] PutFirst(string id, string[] order, StringComparison comparison)
+        => [id, .. order.Where(x => !x.Equals(id, comparison))];
+
+    private sealed record ChannelPolicy(string? Preferred, string[] Order);
 }

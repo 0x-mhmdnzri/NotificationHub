@@ -79,4 +79,4 @@ The same `NotificationHub.Host` binary is composed multiple times under Aspire w
 ## References
 
 - Related: ADR-003 (RabbitMQ), ADR-011 (campaigns), ADR-013 (channel workers)
-- Code: `src/NotificationHub.AppHost`, `src/NotificationHub.ServiceDefaults`, `src/NotificationHub.Core/Orchestration`
+- Code: `src/Host/NotificationHub.AppHost`, `src/Host/NotificationHub.ServiceDefaults`, `src/BuildingBlocks/NotificationHub.Core/Orchestration`

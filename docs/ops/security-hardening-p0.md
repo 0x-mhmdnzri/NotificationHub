@@ -26,10 +26,13 @@ Implements SEC-01 … SEC-06 from issue #1.
 - `AllowedHosts` no longer `*` in base config.
 - Production appsettings leaves secrets empty (env/secret store).
 - `.env.example` documents required vars without real secrets.
+- `Auth:Jwt:SigningKey` (at least 32 bytes) and `Auth:SuperAdmin:Password` have no default outside `appsettings.Development.json`.
+  The Host does not start without a signing key; without a password the SuperAdmin user is not created.
+- The old defaults are in git history. Rotate the key and the SuperAdmin password of any deployment that used them.
 
 ## Local first-run
 ```bash
 export Auth__BootstrapApiKey="$(openssl rand -hex 32)"
 # or set AUTH_BOOTSTRAP_API_KEY and map in compose
-dotnet run --project src/NotificationHub.Host
+dotnet run --project src/Host/NotificationHub.Host
 ```

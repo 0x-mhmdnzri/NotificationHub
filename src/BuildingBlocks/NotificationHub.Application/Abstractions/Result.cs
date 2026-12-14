@@ -99,7 +99,7 @@ public class Result<T> : Result
 
     // Backward-compatible aliases used across handlers
     public static Result<T> Success(T value) => Ok(value);
-    public static Result<T> Failure(Error error) => Fail(error);
+    public static new Result<T> Failure(Error error) => Fail(error);
 
     public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<IReadOnlyList<Error>, TResult> onFailure)
         => IsSuccess ? onSuccess(_value!) : onFailure(Errors);

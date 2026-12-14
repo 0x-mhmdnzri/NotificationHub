@@ -3,7 +3,7 @@
 ## Program.cs (API Host)
 
 ```csharp
-app.UseMiddleware<AuthRateLimitMiddleware>(); // after correlation, before/after ApiKey as preferred
+app.UseMiddleware<AuthRateLimitMiddleware>(); // after AdminIpAllowlist, before authentication
 app.MapIdentityAuthEndpoints();
 app.MapSessionEndpoints();
 app.MapOrganizationAdminEndpoints();
@@ -22,8 +22,8 @@ app.MapOrganizationAdminEndpoints();
 
 ## Rate limits
 
-`RateLimiting:AuthSensitivePerMinute` (default 20) for invite / switch / logout / sessions.
+Per client IP: `RateLimiting:AuthLoginPerMinute` (default 10) for login / register / refresh, `RateLimiting:AuthSensitivePerMinute` (default 20) for invite / switch / logout / sessions.
 
 ## OpenAPI
 
-See `docs/openapi/identity-v1-freeze.md` — Admin UI must generate client from this contract.
+See `docs/openapi/identity-v1-freeze.md` — clients should be generated from this contract.

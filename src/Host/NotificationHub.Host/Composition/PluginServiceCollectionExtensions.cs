@@ -47,6 +47,7 @@ public static class PluginServiceCollectionExtensions
             "NotificationHub.Plugins.Chat.Slack",
             "NotificationHub.Plugins.Chat.WhatsApp",
             "NotificationHub.Plugins.Chat.Telegram",
+            "NotificationHub.Plugins.Chat.Bale",
             "NotificationHub.Plugins.Chat.Discord",
             "NotificationHub.Plugins.Chat.Teams",
             "NotificationHub.Plugins.Push.Fcm",

@@ -27,7 +27,7 @@ After `builder.Services.Configure<OidcOptions>(...)`:
 builder.Services.AddNotificationHubJwtBearer(builder.Configuration);
 ```
 
-After existing schema ensures (Phase1Schema, …):
+After existing schema ensures (InboxDigestTopicSchema, …):
 
 ```csharp
 await IdentitySchema.EnsureAsync(db, startupLog);

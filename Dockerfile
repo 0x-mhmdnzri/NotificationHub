@@ -28,6 +28,7 @@ COPY Plugins/InApp/NotificationHub.Plugins.InApp/NotificationHub.Plugins.InApp.c
 COPY Plugins/Chat/NotificationHub.Plugins.Chat.Slack/NotificationHub.Plugins.Chat.Slack.csproj Plugins/Chat/NotificationHub.Plugins.Chat.Slack/
 COPY Plugins/Chat/NotificationHub.Plugins.Chat.WhatsApp/NotificationHub.Plugins.Chat.WhatsApp.csproj Plugins/Chat/NotificationHub.Plugins.Chat.WhatsApp/
 COPY Plugins/Chat/NotificationHub.Plugins.Chat.Telegram/NotificationHub.Plugins.Chat.Telegram.csproj Plugins/Chat/NotificationHub.Plugins.Chat.Telegram/
+COPY Plugins/Chat/NotificationHub.Plugins.Chat.Bale/NotificationHub.Plugins.Chat.Bale.csproj Plugins/Chat/NotificationHub.Plugins.Chat.Bale/
 COPY Plugins/Chat/NotificationHub.Plugins.Chat.Discord/NotificationHub.Plugins.Chat.Discord.csproj Plugins/Chat/NotificationHub.Plugins.Chat.Discord/
 COPY Plugins/Chat/NotificationHub.Plugins.Chat.Teams/NotificationHub.Plugins.Chat.Teams.csproj Plugins/Chat/NotificationHub.Plugins.Chat.Teams/
 COPY Plugins/Push/NotificationHub.Plugins.Push.Fcm/NotificationHub.Plugins.Push.Fcm.csproj Plugins/Push/NotificationHub.Plugins.Push.Fcm/

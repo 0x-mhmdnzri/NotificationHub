@@ -7,92 +7,10 @@ using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NotificationHub.Abstractions.Models;
-using NotificationHub.Core.Performance;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 namespace NotificationHub.Core.Queue;
-
-public sealed class RabbitMqOptions
-{
-    public const string SectionName = "RabbitMQ";
-    public string HostName { get; set; } = "localhost";
-    public int Port { get; set; } = 5672;
-    public string UserName { get; set; } = "guest";
-    public string Password { get; set; } = "guest";
-    public string VirtualHost { get; set; } = "/";
-
-    /// <summary>Legacy single queue (used when ChannelRouting is false).</summary>
-    public string QueueName { get; set; } = "notifications";
-    public string ExchangeName { get; set; } = "notifications.exchange";
-    public string RoutingKey { get; set; } = "notification.send";
-    public string DeadLetterExchange { get; set; } = "notifications.dlx";
-    public string DeadLetterQueue { get; set; } = "notifications.dlq";
-    public string DeadLetterRoutingKey { get; set; } = "notification.dead";
-    public string RetryExchangeName { get; set; } = "notifications.retry";
-
-    /// <summary>
-    /// When true, declare and route to per-channel work queues (email/sms/push/...).
-    /// Aspire channel workers set <see cref="ConsumeChannel"/> to one of these.
-    /// </summary>
-    public bool ChannelRouting { get; set; } = true;
-
-    /// <summary>Channels that get dedicated queues when ChannelRouting is enabled.</summary>
-    public string[] Channels { get; set; } = ["email", "sms", "push", "inapp", "chat"];
-
-    /// <summary>
-    /// When set (e.g. "email"), this process only consumes that channel's queue.
-    /// Null = consume legacy/default queue only (publisher still routes if ChannelRouting).
-    /// </summary>
-    public string? ConsumeChannel { get; set; }
-
-    public int[] RetryDelaySeconds { get; set; } = [5, 15, 30, 60, 120];
-    public ushort PrefetchCount { get; set; } = 32;
-
-    /// <summary>
-    /// Application-level concurrent processors (SemaphoreSlim). Distinct from PrefetchCount (RabbitMQ QoS).
-    /// I/O-bound notification delivery: default 8. Keep ≤ PrefetchCount so in-flight work stays in RabbitMQ when saturated.
-    /// </summary>
-    public int WorkerMaxConcurrency { get; set; } = 16;
-
-    /// <summary>
-    /// When true, route by hash(TenantId) % TenantPartitionCount so ordering is preserved per tenant
-    /// while different tenants process in parallel (partitioned competing consumers).
-    /// </summary>
-    public bool PartitionByTenant { get; set; } = false;
-    public int TenantPartitionCount { get; set; } = 8;
-
-    /// <summary>
-    /// When true, Critical priority messages route to dedicated queues (*.critical)
-    /// so they are not starved by bulk notification traffic.
-    /// </summary>
-    public bool PriorityRouting { get; set; } = true;
-
-    /// <summary>
-    /// When true with PriorityRouting, this process only consumes *.critical queues
-    /// (dedicated critical delivery workers with higher concurrency).
-    /// </summary>
-    public bool ConsumeCriticalOnly { get; set; } = false;
-    /// <summary>
-    /// When true with PriorityRouting, skip *.critical queues (standard workers only).
-    /// Mutually exclusive with ConsumeCriticalOnly.
-    /// </summary>
-    public bool ConsumeNonCriticalOnly { get; set; } = false;
-
-    /// <summary>Topic exchange for integration events (downstream analytics, webhooks bridge, other services).</summary>
-    public string EventsExchangeName { get; set; } = "notification.events";
-    /// <summary>When true, declare events exchange and publish integration payloads.</summary>
-    public bool PublishIntegrationEvents { get; set; } = true;
-
-    /// <summary>
-    /// Bounded hand-off buffer between consumer callback and worker pool. Default = PrefetchCount * 2.
-    /// Prevents moving the queue into process memory (anti-pattern).
-    /// </summary>
-    public int ConsumerBufferCapacity { get; set; } = 0;
-    public int MaxRedeliveryCount { get; set; } = 5;
-    public bool PublisherConfirms { get; set; } = true;
-    public int PublisherConfirmTimeoutSeconds { get; set; } = 10;
-}
 
 /// <summary>
 /// AMQP transport with durable work queues (optional per-channel), DLQ, delayed redelivery, publisher confirms.
@@ -361,52 +279,55 @@ public sealed class RabbitMqNotificationQueue : INotificationQueue, IAsyncDispos
         }
     }
 
-    private IReadOnlyList<string> ResolveConsumeQueues()
+    public static IReadOnlyList<string> ResolveConsumeQueues(RabbitMqOptions o)
     {
         var queues = new List<string>();
-        var wantNormal = !_options.ConsumeCriticalOnly;
-        var wantCritical = _options.PriorityRouting && !_options.ConsumeNonCriticalOnly;
+        var wantNormal = !o.ConsumeCriticalOnly;
+        var wantCritical = o.PriorityRouting && !o.ConsumeNonCriticalOnly;
 
-        if (!string.IsNullOrWhiteSpace(_options.ConsumeChannel))
+        if (!string.IsNullOrWhiteSpace(o.ConsumeChannel))
         {
-            // Single-channel worker (Aspire email/sms/push process)
-            if (wantNormal)
-                queues.Add(WorkQueueName(_options, _options.ConsumeChannel, critical: false));
-            if (wantCritical)
-                queues.Add(WorkQueueName(_options, _options.ConsumeChannel, critical: true));
+            // Dedicated worker: one channel, or a comma-separated group of low-volume channels
+            foreach (var ch in o.ConsumeChannel.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (wantNormal)
+                    queues.Add(WorkQueueName(o, ch, critical: false));
+                if (wantCritical)
+                    queues.Add(WorkQueueName(o, ch, critical: true));
+            }
         }
-        else if (_options.ChannelRouting)
+        else if (o.ChannelRouting)
         {
             // Monolithic Host: consume every channel queue declared by topology
-            var channels = _options.Channels is { Length: > 0 }
-                ? _options.Channels
+            var channels = o.Channels is { Length: > 0 }
+                ? o.Channels
                 : new[] { "email", "sms", "push", "inapp", "chat" };
             foreach (var ch in channels)
             {
                 if (wantNormal)
-                    queues.Add(WorkQueueName(_options, ch, critical: false));
+                    queues.Add(WorkQueueName(o, ch, critical: false));
                 if (wantCritical)
-                    queues.Add(WorkQueueName(_options, ch, critical: true));
+                    queues.Add(WorkQueueName(o, ch, critical: true));
             }
         }
         else
         {
             // Legacy single-queue mode
             if (wantNormal)
-                queues.Add(_options.QueueName);
+                queues.Add(o.QueueName);
             if (wantCritical)
-                queues.Add($"{_options.QueueName}.critical");
+                queues.Add($"{o.QueueName}.critical");
         }
 
         if (queues.Count == 0)
-            queues.Add(_options.QueueName);
+            queues.Add(o.QueueName);
         return queues.Distinct(StringComparer.Ordinal).ToList();
     }
 
     public async IAsyncEnumerable<(NotificationRequest Request, ulong DeliveryTag, int RedeliveryCount)> DequeueWithAckAsync(
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
-        var queueNames = ResolveConsumeQueues();
+        var queueNames = ResolveConsumeQueues(_options);
         var consumer = new AsyncEventingBasicConsumer(_channel);
         // Bounded buffer: backpressure when workers are saturated (does not drain RabbitMQ into RAM).
         var bufferCap = _options.ConsumerBufferCapacity > 0

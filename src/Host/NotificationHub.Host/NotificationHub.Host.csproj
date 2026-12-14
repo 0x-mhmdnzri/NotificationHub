@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.WhatsApp\NotificationHub.Plugins.Chat.WhatsApp.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Push\NotificationHub.Plugins.Push.Fcm\NotificationHub.Plugins.Push.Fcm.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Telegram\NotificationHub.Plugins.Chat.Telegram.csproj" />
+    <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Bale\NotificationHub.Plugins.Chat.Bale.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Discord\NotificationHub.Plugins.Chat.Discord.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Teams\NotificationHub.Plugins.Chat.Teams.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Sms\NotificationHub.Plugins.Sms.Twilio\NotificationHub.Plugins.Sms.Twilio.csproj" />

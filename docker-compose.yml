@@ -96,8 +96,11 @@ services:
       RabbitMQ__Port: 5672
       RabbitMQ__UserName: ${RABBITMQ_USER:-notificationhub}
       RabbitMQ__Password: ${RABBITMQ_PASSWORD:-notificationhub}
-      Auth__ApiKey: ${AUTH_API_KEY:-dev-secret-key-change-me}
+      Auth__BootstrapApiKey: ${AUTH_BOOTSTRAP_API_KEY:-}
+      Auth__Jwt__SigningKey: ${AUTH_JWT_SIGNING_KEY:?Set AUTH_JWT_SIGNING_KEY in .env}
+      Auth__SuperAdmin__Password: ${AUTH_SUPERADMIN_PASSWORD:-}
       ConnectionStrings__Redis: redis:6379
+      Plugins__Bale__BotToken: ${BALE_BOT_TOKEN:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
       OpenTelemetry__OtlpEndpoint: http://jaeger:4317
     ports:

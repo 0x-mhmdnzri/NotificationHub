@@ -1,10 +1,11 @@
 # Security hardening P1 (2026-08-25)
 
 ## SEC-07 Click redirect
-`RedirectUrlValidator` on `/t/c/{id}`: only http(s), no loopback, no private IP hosts, no userinfo, max 2048 chars.
+Not implemented: the backend has no `/t/o` or `/t/c` endpoint, so there is no redirect to protect.
+Add redirect validation together with the endpoint if click tracking is built.
 
 ## SEC-08 Tracking rate limit
-`RateLimiting:TrackingPerMinute` (default 120) applied as `track:ip:{ip}:{notificationId}` on `/t/o` and `/t/c`.
+Not implemented, for the same reason.
 
 ## SEC-09 Webhook HMAC v2
 Headers: `X-Timestamp`, `X-Nonce`, `X-Signature`, `X-Signature-Version: v2`  
@@ -20,7 +21,7 @@ Receivers should reject `|now - timestamp| > 300s` and replayed nonces.
 Enabled only when `IsDevelopment()` (unchanged, documented).
 
 ## SEC-12 Input validation
-`RequestValidators` for NotificationRequest, TemplateDefinition, WebhookSubscription on write endpoints.
+`RequestValidators` checks NotificationRequest, TemplateDefinition and WebhookSubscription. The MediatR validators of accept, sync send, save template and create webhook call it; a violation returns 400.
 
 ## SEC-13 Expressions
 Max length 512, max tokens 128, max paren depth 16, string literal max 256, identifier max 64. Still no code execution.
