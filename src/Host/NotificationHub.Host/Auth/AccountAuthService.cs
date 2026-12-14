@@ -16,10 +16,20 @@ public sealed class JwtTokenOptions
     public const string SectionName = "Auth:Jwt";
     public string Issuer { get; set; } = "notificationhub";
     public string Audience { get; set; } = "notificationhub-api";
-    /// <summary>Base64 or plain symmetric key (dev). Prefer RSA via OpenIddict in production.</summary>
-    public string SigningKey { get; set; } = "NotificationHub-Dev-Signing-Key-Change-Me-32chars!";
+    /// <summary>Symmetric HS256 key, at least 32 bytes. No default: supply it via Auth__Jwt__SigningKey.</summary>
+    public string SigningKey { get; set; } = "";
     public int AccessTokenMinutes { get; set; } = 30;
     public int RefreshTokenDays { get; set; } = 14;
+
+    /// <summary>One place for issuing and validating, so both always use the same key bytes.</summary>
+    public SymmetricSecurityKey CreateSecurityKey()
+    {
+        var bytes = Encoding.UTF8.GetBytes(SigningKey);
+        if (bytes.Length < 32)
+            throw new InvalidOperationException(
+                "Auth:Jwt:SigningKey must be at least 32 bytes. Set Auth__Jwt__SigningKey via environment/secret.");
+        return new SymmetricSecurityKey(bytes);
+    }
 }
 
 public sealed class AccountAuthService(
@@ -222,16 +232,7 @@ public sealed class AccountAuthService(
                 claims.Add(new Claim("permission", p));
         }
 
-        // HMAC-SHA256 needs >= 256 bits of key material. Prefer configured key;
-        // if shorter, derive 32 bytes via SHA-256 (never use unsafe Substring ranges).
-        var keyBytes = Encoding.UTF8.GetBytes(_jwt.SigningKey ?? string.Empty);
-        if (keyBytes.Length < 32)
-            keyBytes = SHA256.HashData(keyBytes.Length == 0 ? "NotificationHub.DevSigningKey"u8.ToArray() : keyBytes);
-        else if (keyBytes.Length > 64)
-            keyBytes = keyBytes.AsSpan(0, 64).ToArray();
-        var key = new SymmetricSecurityKey(keyBytes);
-
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var creds = new SigningCredentials(_jwt.CreateSecurityKey(), SecurityAlgorithms.HmacSha256);
         var expires = DateTime.UtcNow.AddMinutes(_jwt.AccessTokenMinutes);
         var token = new JwtSecurityToken(
             issuer: _jwt.Issuer,
@@ -272,7 +273,8 @@ public sealed class SuperAdminSeedOptions
 {
     public const string SectionName = "Auth:SuperAdmin";
     public string Email { get; set; } = "superadmin@notificationhub.local";
-    public string Password { get; set; } = "ChangeMe!SuperAdmin1";
+    /// <summary>No default. Empty = do not create the user.</summary>
+    public string Password { get; set; } = "";
     public string DisplayName { get; set; } = "Super Admin";
 }
 
@@ -295,6 +297,12 @@ public static class SuperAdminSeeder
 
         if (user is null)
         {
+            if (string.IsNullOrWhiteSpace(opts.Password))
+            {
+                log.LogWarning("Auth:SuperAdmin:Password is not set — SuperAdmin user was not created");
+                return;
+            }
+
             user = new IdentityUserEntity
             {
                 Email = email,

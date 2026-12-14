@@ -127,8 +127,9 @@ public static class Extensions
                         o.Filter = ctx => !ctx.Request.Path.StartsWithSegments("/health");
                         o.RecordException = true;
                     })
-                    // Bale puts the bot token in the URL path, which would be exported as url.full.
-                    .AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = r => r.RequestUri?.Host != "tapi.bale.ai")
+                    // Provider URLs carry secrets (bot tokens, API keys, webhook paths): export only scheme and host.
+                    .AddHttpClientInstrumentation(o => o.EnrichWithHttpRequestMessage =
+                        (activity, request) => activity.SetTag("url.full", request.RequestUri?.GetLeftPart(UriPartial.Authority)))
                     .AddEntityFrameworkCoreInstrumentation()
                     .AddSource("NotificationHub")
                     .AddSource("NotificationHub.Broadcast");

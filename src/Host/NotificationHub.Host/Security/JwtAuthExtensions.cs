@@ -1,4 +1,3 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
@@ -56,9 +55,7 @@ public static class JwtAuthExtensions
         }
         else
         {
-            var keyBytes = Encoding.UTF8.GetBytes(local.SigningKey);
-            if (keyBytes.Length < 32)
-                keyBytes = System.Security.Cryptography.SHA256.HashData(keyBytes);
+            var signingKey = local.CreateSecurityKey();
 
             auth.AddJwtBearer(o =>
             {
@@ -70,7 +67,7 @@ public static class JwtAuthExtensions
                     ValidAudience = local.Audience,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+                    IssuerSigningKey = signingKey,
                     NameClaimType = "sub",
                     RoleClaimType = "role",
                     ClockSkew = TimeSpan.FromMinutes(1)

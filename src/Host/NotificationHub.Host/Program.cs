@@ -249,7 +249,7 @@ await app.InitializeDatabaseAsync(hangfireEnabled ? cs : null);
 // 7. Static/Swagger (dev)
 // 8. Routing
 // 9. CORS               — before Auth so preflight OPTIONS succeeds
-// 10. Admin IP allowlist
+// 10. Admin IP allowlist, then per-IP rate limit on login/register/refresh and session routes
 // 11. Authentication    — ApiKeyAuthMiddleware (custom AuthN)
 // 12. Authorization     — enforced in endpoints + MediatR [AuthorizeRoles]
 // 13. Map endpoints
@@ -282,6 +282,7 @@ if (corsOrigins.Length > 0)
     app.UseCors("AppCors");
 
 app.UseMiddleware<AdminIpAllowlistMiddleware>();
+app.UseMiddleware<AuthRateLimitMiddleware>();
 
 // AuthN (API key) — equivalent to UseAuthentication for this API
 app.UseAuthentication();

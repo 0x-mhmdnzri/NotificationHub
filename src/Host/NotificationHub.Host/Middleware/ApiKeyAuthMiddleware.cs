@@ -25,7 +25,7 @@ public sealed class ApiKeyAuthMiddleware
         var path = context.Request.Path.Value ?? "";
 
         // SEC-27: swagger/openapi only unauthenticated in Development
-        if (path.StartsWith("/health") || path.StartsWith("/t/"))
+        if (path.StartsWith("/health"))
         {
             await _next(context);
             return;
