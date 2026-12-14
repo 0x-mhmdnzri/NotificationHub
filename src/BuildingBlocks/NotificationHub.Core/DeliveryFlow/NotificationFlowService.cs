@@ -197,7 +197,8 @@ public sealed class NotificationFlowService(NotificationDbContext db) : INotific
 
     public static string MaskRecipient(string recipient)
     {
-        if (string.IsNullOrWhiteSpace(recipient)) return "—";
+        if (string.IsNullOrWhiteSpace(recipient))
+            return "—";
         var r = recipient.Trim();
         if (r.Contains('@'))
         {
@@ -211,14 +212,16 @@ public sealed class NotificationFlowService(NotificationDbContext db) : INotific
         var digits = new string(r.Where(char.IsDigit).ToArray());
         if (digits.Length >= 6)
             return $"+{digits[..Math.Min(3, digits.Length)]}•••{digits[^3..]}";
-        if (r.Length <= 4) return r;
+        if (r.Length <= 4)
+            return r;
         return r[..2] + "•••" + r[^2..];
     }
 
     public static string? HumanizeError(string? code, string? message)
     {
         var raw = $"{code} {message}".Trim();
-        if (string.IsNullOrWhiteSpace(raw)) return null;
+        if (string.IsNullOrWhiteSpace(raw))
+            return null;
         var lower = raw.ToLowerInvariant();
         if (lower.Contains("timeout") || lower.Contains("timed out"))
             return "The provider took too long to respond";
@@ -236,15 +239,19 @@ public sealed class NotificationFlowService(NotificationDbContext db) : INotific
             return "Network error talking to the provider";
         // strip noisy technical prefixes
         var clean = message?.Trim();
-        if (string.IsNullOrWhiteSpace(clean)) clean = code;
-        if (clean is { Length: > 120 }) clean = clean[..117] + "…";
+        if (string.IsNullOrWhiteSpace(clean))
+            clean = code;
+        if (clean is { Length: > 120 })
+            clean = clean[..117] + "…";
         return clean;
     }
 
     static string FormatLag(double seconds)
     {
-        if (seconds < 60) return $"{seconds:0.#}s";
-        if (seconds < 3600) return $"{seconds / 60:0.#}m";
+        if (seconds < 60)
+            return $"{seconds:0.#}s";
+        if (seconds < 3600)
+            return $"{seconds / 60:0.#}m";
         return $"{seconds / 3600:0.#}h";
     }
 }

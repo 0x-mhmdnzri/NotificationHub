@@ -54,9 +54,11 @@ public static class NotificationEndpoints
         app.MapGet("/api/v1/notifications/flow", async (HttpContext http, INotificationFlowService flow, CancellationToken ct) =>
         {
             var auth = http.GetAuthContext();
-            if (auth is null) return Results.Unauthorized();
+            if (auth is null)
+                return Results.Unauthorized();
             var take = 80;
-            if (int.TryParse(http.Request.Query["take"], out var tq)) take = tq;
+            if (int.TryParse(http.Request.Query["take"], out var tq))
+                take = tq;
             var tenant = auth.IsAdmin ? http.Request.Query["tenantId"].FirstOrDefault() ?? auth.TenantId : auth.TenantId;
             var snap = await flow.GetSnapshotAsync(tenant, take, ct);
             return Results.Ok(snap);
