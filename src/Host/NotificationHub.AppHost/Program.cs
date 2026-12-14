@@ -39,10 +39,18 @@ var api = builder.AddProject<Projects.NotificationHub_Host>("notification-api")
     .WithEnvironment("Workers__RunOutboxRelay", "true")
     .WithHttpHealthCheck("/health/ready");
 
-// Channel delivery workers — each process consumes only its queue (email/sms/push/bale)
-foreach (var channel in new[] { "email", "sms", "push", "bale" })
+// Delivery workers — each process consumes only its own queues; low-volume channels share worker-chat
+var workers = new Dictionary<string, string>
 {
-    builder.AddProject<Projects.NotificationHub_Host>($"worker-{channel}")
+    ["email"] = "email",
+    ["sms"] = "sms",
+    ["push"] = "push",
+    ["bale"] = "bale",
+    ["chat"] = "chat,inapp,telegram,slack,whatsapp,discord,teams"
+};
+foreach (var (name, channels) in workers)
+{
+    builder.AddProject<Projects.NotificationHub_Host>($"worker-{name}")
         .WithReference(notificationDb)
         .WithReference(rabbit)
         .WithReference(redis)
@@ -53,7 +61,7 @@ foreach (var channel in new[] { "email", "sms", "push", "bale" })
         .WithEnvironment("OpenTelemetry__OtlpEndpoint", otlp)
         .WithEnvironment("Serilog__UseJsonConsole", "false")
         .WithEnvironment("RabbitMQ__ChannelRouting", "true")
-        .WithEnvironment("RabbitMQ__ConsumeChannel", channel)
+        .WithEnvironment("RabbitMQ__ConsumeChannel", channels)
         .WithEnvironment("Workers__RunDeliveryConsumer", "true")
         .WithEnvironment("Workers__RunOutboxRelay", "false")
         .WithEnvironment("Workers__RunCampaignDispatch", "false")

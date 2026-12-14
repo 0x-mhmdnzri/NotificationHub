@@ -106,11 +106,7 @@ public static class CoreServiceCollectionExtensions
             .WithScopedLifetime());
 
         // Templates
-        services.Scan(scan => scan
-            .FromAssemblyOf<CoreAssemblyMarker>()
-            .AddClasses(c => c.AssignableTo<ITemplateStore>())
-            .AsImplementedInterfaces()
-            .WithScopedLifetime());
+        services.AddScoped<ITemplateStore, PostgresTemplateStore>(); // explicit: InMemoryTemplateStore is for tests
 
         services.Scan(scan => scan
             .FromAssemblyOf<CoreAssemblyMarker>()
@@ -131,11 +127,7 @@ public static class CoreServiceCollectionExtensions
             .WithScopedLifetime());
 
         // Provider routing (Singleton)
-        services.Scan(scan => scan
-            .FromAssemblyOf<CoreAssemblyMarker>()
-            .AddClasses(c => c.AssignableTo<IProviderHealthTracker>())
-            .AsImplementedInterfaces()
-            .WithSingletonLifetime());
+        services.AddSingleton<IProviderHealthTracker, CircuitBreakerProviderHealthTracker>(); // explicit: wraps the in-memory tracker
 
         services.Scan(scan => scan
             .FromAssemblyOf<CoreAssemblyMarker>()

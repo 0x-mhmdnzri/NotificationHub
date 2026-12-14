@@ -25,11 +25,11 @@ public sealed class RabbitMqOptions
     public bool ChannelRouting { get; set; } = true;
 
     /// <summary>Channels that get dedicated queues when ChannelRouting is enabled.</summary>
-    public string[] Channels { get; set; } = ["email", "sms", "push", "inapp", "chat", "bale"];
+    public string[] Channels { get; set; } = ["email", "sms", "push", "inapp", "chat", "bale", "telegram", "slack", "whatsapp", "discord", "teams"];
 
     /// <summary>
-    /// When set (e.g. "email"), this process only consumes that channel's queue.
-    /// Null = consume legacy/default queue only (publisher still routes if ChannelRouting).
+    /// When set (e.g. "email" or "telegram,slack"), this process only consumes those channels' queues.
+    /// Null = consume every channel queue, or the legacy queue when ChannelRouting is false.
     /// </summary>
     public string? ConsumeChannel { get; set; }
 

@@ -279,52 +279,55 @@ public sealed class RabbitMqNotificationQueue : INotificationQueue, IAsyncDispos
         }
     }
 
-    private IReadOnlyList<string> ResolveConsumeQueues()
+    public static IReadOnlyList<string> ResolveConsumeQueues(RabbitMqOptions o)
     {
         var queues = new List<string>();
-        var wantNormal = !_options.ConsumeCriticalOnly;
-        var wantCritical = _options.PriorityRouting && !_options.ConsumeNonCriticalOnly;
+        var wantNormal = !o.ConsumeCriticalOnly;
+        var wantCritical = o.PriorityRouting && !o.ConsumeNonCriticalOnly;
 
-        if (!string.IsNullOrWhiteSpace(_options.ConsumeChannel))
+        if (!string.IsNullOrWhiteSpace(o.ConsumeChannel))
         {
-            // Single-channel worker (Aspire email/sms/push process)
-            if (wantNormal)
-                queues.Add(WorkQueueName(_options, _options.ConsumeChannel, critical: false));
-            if (wantCritical)
-                queues.Add(WorkQueueName(_options, _options.ConsumeChannel, critical: true));
+            // Dedicated worker: one channel, or a comma-separated group of low-volume channels
+            foreach (var ch in o.ConsumeChannel.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (wantNormal)
+                    queues.Add(WorkQueueName(o, ch, critical: false));
+                if (wantCritical)
+                    queues.Add(WorkQueueName(o, ch, critical: true));
+            }
         }
-        else if (_options.ChannelRouting)
+        else if (o.ChannelRouting)
         {
             // Monolithic Host: consume every channel queue declared by topology
-            var channels = _options.Channels is { Length: > 0 }
-                ? _options.Channels
+            var channels = o.Channels is { Length: > 0 }
+                ? o.Channels
                 : new[] { "email", "sms", "push", "inapp", "chat" };
             foreach (var ch in channels)
             {
                 if (wantNormal)
-                    queues.Add(WorkQueueName(_options, ch, critical: false));
+                    queues.Add(WorkQueueName(o, ch, critical: false));
                 if (wantCritical)
-                    queues.Add(WorkQueueName(_options, ch, critical: true));
+                    queues.Add(WorkQueueName(o, ch, critical: true));
             }
         }
         else
         {
             // Legacy single-queue mode
             if (wantNormal)
-                queues.Add(_options.QueueName);
+                queues.Add(o.QueueName);
             if (wantCritical)
-                queues.Add($"{_options.QueueName}.critical");
+                queues.Add($"{o.QueueName}.critical");
         }
 
         if (queues.Count == 0)
-            queues.Add(_options.QueueName);
+            queues.Add(o.QueueName);
         return queues.Distinct(StringComparer.Ordinal).ToList();
     }
 
     public async IAsyncEnumerable<(NotificationRequest Request, ulong DeliveryTag, int RedeliveryCount)> DequeueWithAckAsync(
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
-        var queueNames = ResolveConsumeQueues();
+        var queueNames = ResolveConsumeQueues(_options);
         var consumer = new AsyncEventingBasicConsumer(_channel);
         // Bounded buffer: backpressure when workers are saturated (does not drain RabbitMQ into RAM).
         var bufferCap = _options.ConsumerBufferCapacity > 0
