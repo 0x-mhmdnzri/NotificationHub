@@ -1,4 +1,6 @@
-# ADR 0013: Integration Event Publish + Webhook Bridge
+# ADR 0023: Integration Event Publish + Webhook Bridge
+
+> Renumbered on 2026-12-12 from ADR-013, which was used twice.
 
 ## Status
 Accepted

@@ -4,7 +4,7 @@
 |----|--------|
 | SEC-20 | List engagements requires notification + `CanAccessTenant` |
 | SEC-21 | POST engagements requires existing notification + tenant |
-| SEC-22 | `/t/*` tracking only persists when notification exists |
+| SEC-22 | Not applicable: `/t/*` tracking endpoints do not exist in the backend |
 | SEC-23 | Auth rate limit only on missing/invalid API key (`auth-fail:ip:`) |
 | SEC-24 | Optional Redis `IRateLimiter` when `ConnectionStrings:Redis` set |
 | SEC-25 | ForwardedHeaders only trusts `ForwardedHeaders:KnownProxies` |

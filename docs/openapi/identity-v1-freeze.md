@@ -1,6 +1,6 @@
 # OpenAPI freeze — Identity human surface (Sprint 4)
 
-Contract for Admin UI (`apps/admin`). Machine API Key routes are **out of scope**.
+Contract for human (JWT) clients. Machine API Key routes are **out of scope**.
 
 Base path: `/api/v1`
 Auth: `Authorization: Bearer <access_token>` (OIDC from Identity host)
@@ -17,7 +17,7 @@ Auth: `Authorization: Bearer <access_token>` (OIDC from Identity host)
 | POST | `/auth/invitations/accept` | body `{ token }` → 204 |
 | GET | `/auth/sessions` | `[{ id, organizationId, clientId, ip, userAgent, createdAt, lastSeenAt, expiresAt, isActive }]` |
 | DELETE | `/auth/sessions/{sessionId}` | 204 |
-| POST | `/auth/sessions/revoke-all` | 204 |
+| DELETE | `/auth/sessions` (revoke all) | 204 |
 
 ## Organizations
 
@@ -29,7 +29,7 @@ Auth: `Authorization: Bearer <access_token>` (OIDC from Identity host)
 | GET | `/organizations/{id}/members` | member.read |
 | POST | `/organizations/{id}/members/{mid}/roles` | member.role.assign |
 | DELETE | `/organizations/{id}/members/{mid}/roles/{roleName}` | member.role.assign |
-| POST | `/organizations/{id}/members/{mid}/status` | member.suspend |
+| PATCH | `/organizations/{id}/members/{mid}/status` | member.suspend |
 
 ## Errors
 
@@ -45,4 +45,4 @@ Permissions are **not** embedded in access token; loaded server-side via members
 
 ## Status
 
-**Frozen for Admin UI Epic B** — additive changes only; breaking changes require ADR amendment.
+**Frozen** — additive changes only; breaking changes require ADR amendment.

@@ -14,7 +14,7 @@ tests/
 ├── Architecture/ Unit/ Benchmarks/
 ```
 
-See [ADR-012](docs/ADR-012-Solution-Structure-Microkernel.md).
+See [ADR-022](docs/ADR-022-Solution-Structure-Microkernel.md).
 
 
 
@@ -72,7 +72,7 @@ dotnet run --project src/Host/NotificationHub.AppHost
 You get:
 
 - **API** — accepts send requests
-- **Workers** — `worker-email`, `worker-sms`, `worker-push`, `worker-bale`
+- **Workers** — `worker-email`, `worker-sms`, `worker-push`, `worker-bale`, `worker-chat`
 - **Postgres, RabbitMQ, Redis, Jaeger**
 
 Then open the Aspire dashboard (URL is printed in the terminal) and Jaeger at `http://localhost:16686`.
@@ -80,7 +80,7 @@ Then open the Aspire dashboard (URL is printed in the terminal) and Jaeger at `h
 ### Option B — Docker Compose
 
 ```bash
-cp .env.example .env   # if the file exists
+cp .env.example .env   # then set AUTH_JWT_SIGNING_KEY, e.g. openssl rand -hex 32
 docker compose up -d --build
 ```
 

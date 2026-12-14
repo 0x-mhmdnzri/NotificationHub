@@ -1,4 +1,6 @@
-# ADR 0012: Solution & Folder Structure (Microkernel)
+# ADR 0022: Solution & Folder Structure (Microkernel)
+
+> Renumbered on 2026-12-12 from ADR-012, which was used twice.
 
 ## Status
 Accepted

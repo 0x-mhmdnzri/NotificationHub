@@ -1,4 +1,6 @@
-# ADR 0011: Queue Isolation + Hangfire Dashboard API-Key Auth
+# ADR 0021: Queue Isolation + Hangfire Dashboard API-Key Auth
+
+> Renumbered on 2026-12-12 from ADR-011, which was used twice.
 
 ## Status
 Accepted

@@ -1,4 +1,6 @@
-# ADR 0010: Domain Events vs Integration Events + Domain Suppress Path
+# ADR 0020: Domain Events vs Integration Events + Domain Suppress Path
+
+> Renumbered on 2026-12-12 from ADR-010, which was used twice.
 
 ## Status
 Accepted
