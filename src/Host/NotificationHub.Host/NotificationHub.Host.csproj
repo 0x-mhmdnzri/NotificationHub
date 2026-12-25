@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\..\Plugins\Email\NotificationHub.Plugins.Email.Smtp\NotificationHub.Plugins.Email.Smtp.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Sms\NotificationHub.Plugins.Sms.Kavenegar\NotificationHub.Plugins.Sms.Kavenegar.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Sms\NotificationHub.Plugins.Sms.SmsIr\NotificationHub.Plugins.Sms.SmsIr.csproj" />
+    <ProjectReference Include="..\..\..\Plugins\Sms\NotificationHub.Plugins.Sms.FarazSms\NotificationHub.Plugins.Sms.FarazSms.csproj" />
     <ProjectReference Include="..\..\..\Plugins\InApp\NotificationHub.Plugins.InApp\NotificationHub.Plugins.InApp.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.Slack\NotificationHub.Plugins.Chat.Slack.csproj" />
     <ProjectReference Include="..\..\..\Plugins\Chat\NotificationHub.Plugins.Chat.WhatsApp\NotificationHub.Plugins.Chat.WhatsApp.csproj" />

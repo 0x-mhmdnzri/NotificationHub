@@ -19,6 +19,7 @@
 - `Plugins:Twilio:AccountSid|AuthToken|From`
 - `Plugins:Resend:ApiKey|From`
 - `Plugins:Ses:AccessKeyId|SecretAccessKey|Region|From`
+- `Plugins:FarazSms:ApiKey|LineNumber`
 - `Plugins:Expo:AccessToken`
 - `Plugins:Directory` — optional DLL folder for hot-load
 - `CircuitBreaker:FailureThreshold|OpenDurationSeconds`

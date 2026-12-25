@@ -23,6 +23,7 @@ COPY Plugins/Email/NotificationHub.Plugins.Email.Resend/NotificationHub.Plugins.
 COPY Plugins/Email/NotificationHub.Plugins.Email.Ses/NotificationHub.Plugins.Email.Ses.csproj Plugins/Email/NotificationHub.Plugins.Email.Ses/
 COPY Plugins/Sms/NotificationHub.Plugins.Sms.Kavenegar/NotificationHub.Plugins.Sms.Kavenegar.csproj Plugins/Sms/NotificationHub.Plugins.Sms.Kavenegar/
 COPY Plugins/Sms/NotificationHub.Plugins.Sms.SmsIr/NotificationHub.Plugins.Sms.SmsIr.csproj Plugins/Sms/NotificationHub.Plugins.Sms.SmsIr/
+COPY Plugins/Sms/NotificationHub.Plugins.Sms.FarazSms/NotificationHub.Plugins.Sms.FarazSms.csproj Plugins/Sms/NotificationHub.Plugins.Sms.FarazSms/
 COPY Plugins/Sms/NotificationHub.Plugins.Sms.Twilio/NotificationHub.Plugins.Sms.Twilio.csproj Plugins/Sms/NotificationHub.Plugins.Sms.Twilio/
 COPY Plugins/InApp/NotificationHub.Plugins.InApp/NotificationHub.Plugins.InApp.csproj Plugins/InApp/NotificationHub.Plugins.InApp/
 COPY Plugins/Chat/NotificationHub.Plugins.Chat.Slack/NotificationHub.Plugins.Chat.Slack.csproj Plugins/Chat/NotificationHub.Plugins.Chat.Slack/

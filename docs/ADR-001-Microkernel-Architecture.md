@@ -16,7 +16,7 @@ Key forces:
 
 - **Extensibility:** New channels and providers must be added without rewriting core orchestration.
 - **Stability:** Core behaviors (idempotency, retry, status tracking, preferences, routing) must remain stable while delivery integrations evolve.
-- **Regional constraints:** In Iran, SMS providers such as Kavenegar and Sms.ir are the practical options; global providers like Twilio are not usable. Provider set is market-specific.
+- **Regional constraints:** In Iran, SMS providers such as Kavenegar, Sms.ir, and Faraz SMS are the practical options; global providers like Twilio are not usable. Provider set is market-specific.
 - **Team velocity:** Delivery integrations are high-churn. Tight coupling between orchestration and provider SDKs creates long-lived merge conflict and regression risk.
 - **Operational isolation:** A failure in one provider SDK should not cascade into core API availability.
 
@@ -106,7 +106,7 @@ This option was chosen because it keeps the high-churn provider surface area out
 - Related ADRs:
   - ADR 0002: PostgreSQL + PgBouncer for status persistence
   - ADR 0003: RabbitMQ as the notification queue
-  - ADR 0004: Regional SMS providers (Kavenegar, Sms.ir)
+  - ADR 0004: Regional SMS providers (Kavenegar, Sms.ir, Faraz SMS)
 - Design docs:
   - `README.md`
   - Solution structure under `src/` and `Plugins/`

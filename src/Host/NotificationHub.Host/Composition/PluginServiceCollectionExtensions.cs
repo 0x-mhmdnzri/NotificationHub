@@ -42,6 +42,7 @@ public static class PluginServiceCollectionExtensions
             "NotificationHub.Plugins.Email.Ses",
             "NotificationHub.Plugins.Sms.Kavenegar",
             "NotificationHub.Plugins.Sms.SmsIr",
+            "NotificationHub.Plugins.Sms.FarazSms",
             "NotificationHub.Plugins.Sms.Twilio",
             "NotificationHub.Plugins.InApp",
             "NotificationHub.Plugins.Chat.Slack",

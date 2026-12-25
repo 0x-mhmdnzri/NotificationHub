@@ -1,4 +1,4 @@
-# ADR 0004: Regional SMS Providers (Kavenegar and Sms.ir)
+# ADR 0004: Regional SMS Providers (Kavenegar, Sms.ir, and Faraz SMS)
 
 ## Status
 
@@ -23,10 +23,11 @@ Twilio was initially introduced as a generic SMS option, then removed because it
 
 ## Decision
 
-We will support **Kavenegar** and **Sms.ir** as the SMS providers for NotificationHub.
+We will support **Kavenegar**, **Sms.ir**, and **Faraz SMS** as the SMS providers for NotificationHub.
 
 - Preferred SMS provider defaults to `sms-kavenegar`.
 - Fallback order defaults to `["sms-kavenegar", "sms-smsir"]`.
+- Faraz SMS is available as `sms-farazsms` and can be selected through the `Providers` section.
 - Twilio is not included in the codebase, solution, Docker build, or configuration templates.
 - Provider selection remains config-driven through the `Providers` section.
 
@@ -74,13 +75,24 @@ We will support **Kavenegar** and **Sms.ir** as the SMS providers for Notificati
 - Document number formatting and sender-line constraints per provider
 - Revisit global providers only when there is a concrete non-Iran traffic requirement
 
+## Amendment (2026-12-25)
+
+Faraz SMS is added as a third regional SMS plugin (`sms-farazsms`).
+
+- Configuration: `Plugins:FarazSms:ApiKey` and `Plugins:FarazSms:LineNumber`.
+- Authentication uses the `Api-Key` request header against `https://api.farazsms.com`.
+- Simple sends use `POST /ws/v1/sms/simple`.
+- Preferred SMS provider remains `sms-kavenegar`. Default fallback remains `["sms-kavenegar", "sms-smsir"]`. Operators can select Faraz SMS through the `Providers` section.
+
 ## References
 
 - Related ADRs:
   - ADR 0001: Microkernel architecture
 - Design docs:
-  - `Plugins/NotificationHub.Plugins.Sms.Kavenegar/`
-  - `Plugins/NotificationHub.Plugins.Sms.SmsIr/`
+  - `Plugins/Sms/NotificationHub.Plugins.Sms.Kavenegar/`
+  - `Plugins/Sms/NotificationHub.Plugins.Sms.SmsIr/`
+  - `Plugins/Sms/NotificationHub.Plugins.Sms.FarazSms/`
   - `Providers` section in appsettings
 - Discussion threads / tickets:
   - Removal of Twilio and Iran-first provider decision (2026-08-25)
+  - Faraz SMS plugin addition (2026-12-25)

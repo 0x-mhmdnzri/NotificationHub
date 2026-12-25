@@ -137,7 +137,7 @@ Useful endpoints:
 | Channel | Examples |
 |---------|----------|
 | Email | SendGrid, SMTP, Resend, Amazon SES |
-| SMS | Kavenegar, Sms.ir, Twilio |
+| SMS | Kavenegar, Sms.ir, Faraz SMS, Twilio |
 | Push | FCM, Expo |
 | Chat | Slack, WhatsApp, Telegram, Bale, Discord, Teams |
 | In-app | Built-in inbox |
