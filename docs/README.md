@@ -9,7 +9,7 @@ ADRs capture **why** a decision was made, alternatives considered, and consequen
 | 001 | [ADR-001-Microkernel-Architecture.md](ADR-001-Microkernel-Architecture.md) | Accepted | Core + plugins; channels as packages |
 | 002 | [ADR-002-PostgreSQL-PgBouncer-Persistence.md](ADR-002-PostgreSQL-PgBouncer-Persistence.md) | Accepted | PostgreSQL primary store; optional PgBouncer |
 | 003 | [ADR-003-RabbitMQ-Queue.md](ADR-003-RabbitMQ-Queue.md) | Accepted | Outbox + RabbitMQ + inbox; channel routing |
-| 004 | [ADR-004-Regional-SMS-Providers.md](ADR-004-Regional-SMS-Providers.md) | Accepted | Regional SMS (Kavenegar, Sms.ir, Twilio) |
+| 004 | [ADR-004-Regional-SMS-Providers.md](ADR-004-Regional-SMS-Providers.md) | Accepted | Regional SMS (Kavenegar, Sms.ir, Faraz SMS, Twilio) |
 | 005 | [ADR-005-Domain-Driven-Design.md](ADR-005-Domain-Driven-Design.md) | Accepted | DDD: pure Domain, aggregates, ports |
 | 006 | [ADR-006-RabbitMQ-Worker-Management.md](ADR-006-RabbitMQ-Worker-Management.md) | Accepted | Competing consumers, prefetch, bounded concurrency |
 | 007 | [ADR-007-Latency-and-Concurrency.md](ADR-007-Latency-and-Concurrency.md) | Accepted | Latency and controlled concurrency |

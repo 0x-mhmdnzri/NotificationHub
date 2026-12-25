@@ -97,6 +97,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NotificationHub.Plugins.Cha
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NotificationHub.Host.Tests", "tests\Unit\NotificationHub.Host.Tests\NotificationHub.Host.Tests.csproj", "{8C2BE58F-8422-4FB7-B2C8-04BF30885B51}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NotificationHub.Plugins.Sms.FarazSms", "Plugins\Sms\NotificationHub.Plugins.Sms.FarazSms\NotificationHub.Plugins.Sms.FarazSms.csproj", "{47A9B01E-6269-4B44-AC85-D89435AE9C3C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -491,6 +493,18 @@ Global
 		{8C2BE58F-8422-4FB7-B2C8-04BF30885B51}.Release|x64.Build.0 = Release|Any CPU
 		{8C2BE58F-8422-4FB7-B2C8-04BF30885B51}.Release|x86.ActiveCfg = Release|Any CPU
 		{8C2BE58F-8422-4FB7-B2C8-04BF30885B51}.Release|x86.Build.0 = Release|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Debug|x64.Build.0 = Debug|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Debug|x86.Build.0 = Debug|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Release|x64.ActiveCfg = Release|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Release|x64.Build.0 = Release|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Release|x86.ActiveCfg = Release|Any CPU
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -536,5 +550,6 @@ Global
 		{38BBE7FE-3594-4D03-A3F8-A1106C763E83} = {90574700-58F1-7448-78C6-E045A6126C9A}
 		{D3353CDB-BA1B-4A7B-9D08-5DF37A74AA8D} = {F95E2390-AF4E-40A8-9D57-81DCB927E68D}
 		{8C2BE58F-8422-4FB7-B2C8-04BF30885B51} = {9FEC3390-11E5-F3B3-5EA1-EA5681000061}
+		{47A9B01E-6269-4B44-AC85-D89435AE9C3C} = {C4B38077-0B8E-60A6-97F6-7DA0DA658335}
 	EndGlobalSection
 EndGlobal
